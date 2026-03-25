@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DentalClinic Growth OS | 30-Day Instagram Scaling</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        darkBg: '#0b0f19',
+                        panelBg: '#111827',
+                        primary: '#06b6d4', // Cyan 500
+                        primaryHover: '#0891b2', // Cyan 600
+                        accent: '#8b5cf6', // Violet 500
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- html2pdf.js for Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #0b0f19;
+            color: #f3f4f6;
+            overflow: hidden; /* App-like feel */
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(17, 24, 39, 0.5); 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(6, 182, 212, 0.3); 
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(6, 182, 212, 0.6); 
+        }
+
+        /* Glassmorphism utilities */
+        .glass-panel {
+            background: rgba(17, 24, 39, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .glass-card {
+            background: linear-gradient(145deg, rgba(30, 41, 59, 0.6) 0%, rgba(17, 24, 39, 0.8) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Ambient Background Glows */
+        .bg-glow-1 {
+            position: absolute;
+            top: -10%;
+            left: -10%;
+            width: 40vw;
+            height: 40vw;
+            background: radial-gradient(circle, rgba(6,182,212,0.15) 0%, rgba(0,0,0,0) 70%);
+            z-index: -1;
+            pointer-events: none;
+        }
+        .bg-glow-2 {
+            position: absolute;
+            bottom: -10%;
+            right: -10%;
+            width: 50vw;
+            height: 50vw;
+            background: radial-gradient(circle, rgba(139,92,246,0.1) 0%, rgba(0,0,0,0) 70%);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .tab-active {
+            background: linear-gradient(90deg, rgba(6, 182, 212, 0.1) 0%, transparent 100%);
+            border-left: 3px solid #06b6d4;
+            color: #fff;
+        }
+
+        /* Transitions */
+        .fade-in {
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .print-only { display: none; }
+    </style>
+</head>
+<body class="h-screen flex overflow-hidden selection:bg-primary selection:text-white">
+    
+    <!-- Ambient Backgrounds -->
+    <div class="bg-glow-1"></div>
+    <div class="bg-glow-2"></div>
+
+    <!-- LEFT SIDEBAR: 30 Days System -->
+    <aside class="w-72 glass-panel h-full flex flex-col border-r border-gray-800 z-10 flex-shrink-0">
+        <!-- Logo Area -->
+        <div class="p-6 border-b border-gray-800 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-lg shadow-primary/20">
+                <i class="ph-fill ph-tooth text-white text-xl"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-lg tracking-wide text-white leading-tight">Growth<span class="text-primary">OS</span></h1>
+                <p class="text-xs text-gray-400">Dental Instagram System</p>
+            </div>
+        </div>
+
+        <!-- Progress Tracker -->
+        <div class="p-5 border-b border-gray-800">
+            <div class="flex justify-between text-xs mb-2 text-gray-400 font-medium">
+                <span>System Progress</span>
+                <span id="progress-text" class="text-primary">0%</span>
+            </div>
+            <div class="w-full bg-gray-800 rounded-full h-1.5 overflow-hidden">
+                <div id="progress-bar" class="bg-gradient-to-r from-primary to-accent h-1.5 rounded-full transition-all duration-500 w-0"></div>
+            </div>
+        </div>
+
+        <!-- Days List -->
+        <div class="flex-1 overflow-y-auto py-2 px-3 space-y-1" id="days-list">
+            <!-- JS will inject 30 days here -->
+        </div>
+        
+        <!-- Bottom Settings/Export -->
+        <div class="p-4 border-t border-gray-800">
+            <button onclick="exportToPDF()" class="w-full py-2.5 px-4 bg-gray-800 hover:bg-gray-700 text-sm font-semibold rounded-lg text-white transition-colors flex items-center justify-center gap-2 border border-gray-700">
+                <i class="ph ph-download-simple text-lg"></i> Export 30-Day Plan
+            </button>
+        </div>
+    </aside>
+
+    <!-- MAIN DASHBOARD -->
+    <main class="flex-1 h-full flex flex-col relative overflow-y-auto" id="main-scroll-area">
+        
+        <!-- Top Navbar & AI Configuration -->
+        <header class="sticky top-0 z-20 glass-panel border-b border-gray-800 px-8 py-4 flex justify-between items-center">
+            <div>
+                <h2 class="text-2xl font-bold text-white tracking-tight">System Dashboard</h2>
+                <p class="text-sm text-gray-400 mt-1">Scale to 100K Followers & Daily Bookings</p>
+            </div>
+            
+            <!-- AI Integration Simulation (Dynamic Customization) -->
+            <div class="flex gap-4 items-center bg-gray-800/50 p-2 rounded-xl border border-gray-700">
+                <div class="flex items-center gap-2 px-3 border-r border-gray-700">
+                    <i class="ph ph-magic-wand text-accent"></i>
+                    <span class="text-xs font-semibold text-gray-300 uppercase tracking-wider">AI Config</span>
+                </div>
+                <input type="text" id="input-clinic" placeholder="Enter Clinic Name" value="SmileCare Clinic" 
+                    class="bg-transparent border-none text-sm text-white placeholder-gray-500 focus:ring-0 focus:outline-none w-36">
+                <div class="w-px h-5 bg-gray-700"></div>
+                <input type="text" id="input-city" placeholder="Enter City" value="Mumbai" 
+                    class="bg-transparent border-none text-sm text-white placeholder-gray-500 focus:ring-0 focus:outline-none w-32">
+            </div>
+        </header>
+
+        <div class="p-8 max-w-7xl mx-auto w-full space-y-8 pb-20" id="export-content">
+            
+            <!-- Export Header (Hidden in UI, visible in PDF) -->
+            <div class="print-only text-center mb-8 border-b pb-4">
+                <h1 class="text-3xl font-bold text-black" id="print-title">Dental Instagram Growth Plan</h1>
+                <p class="text-gray-600 mt-2">Generated for <span id="print-clinic"></span>, <span id="print-city"></span></p>
+            </div>
+
+            <!-- Stats Row -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-5" data-html2canvas-ignore>
+                <div class="glass-card p-5 rounded-2xl flex items-start justify-between group hover:-translate-y-1 transition-transform">
+                    <div>
+                        <p class="text-gray-400 text-xs font-semibold uppercase tracking-wider mb-1">Followers Target</p>
+                        <h3 class="text-2xl font-bold text-white">100,000</h3>
+                        <p class="text-primary text-xs mt-2 flex items-center gap-1"><i class="ph ph-trend-up"></i> In 30 Days</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
+                        <i class="ph ph-users text-xl"></i>
+                    </div>
+                </div>
+                <div class="glass-card p-5 rounded-2xl flex items-start justify-between group hover:-translate-y-1 transition-transform">
+                    <div>
+                        <p class="text-gray-400 text-xs font-semibold uppercase tracking-wider mb-1">Leads Goal</p>
+                        <h3 class="text-2xl font-bold text-white">500+</h3>
+                        <p class="text-accent text-xs mt-2 flex items-center gap-1"><i class="ph ph-target"></i> High Intent</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-full bg-accent/10 flex items-center justify-center text-accent group-hover:scale-110 transition-transform">
+                        <i class="ph ph-magnet text-xl"></i>
+                    </div>
+                </div>
+                <div class="glass-card p-5 rounded-2xl flex items-start justify-between group hover:-translate-y-1 transition-transform">
+                    <div>
+                        <p class="text-gray-400 text-xs font-semibold uppercase tracking-wider mb-1">Daily Bookings</p>
+                        <h3 class="text-2xl font-bold text-white">5-10</h3>
+                        <p class="text-green-400 text-xs mt-2 flex items-center gap-1"><i class="ph ph-calendar-check"></i> Consultations</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-full bg-green-500/10 flex items-center justify-center text-green-400 group-hover:scale-110 transition-transform">
+                        <i class="ph ph-calendar-plus text-xl"></i>
+                    </div>
+                </div>
+                <div class="glass-card p-5 rounded-2xl flex items-start justify-between group hover:-translate-y-1 transition-transform">
+                    <div>
+                        <p class="text-gray-400 text-xs font-semibold uppercase tracking-wider mb-1">Avg Engagement</p>
+                        <h3 class="text-2xl font-bold text-white">12.5%</h3>
+                        <p class="text-yellow-400 text-xs mt-2 flex items-center gap-1"><i class="ph ph-fire"></i> Viral Threshold</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-full bg-yellow-500/10 flex items-center justify-center text-yellow-400 group-hover:scale-110 transition-transform">
+                        <i class="ph ph-heart text-xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MAIN CONTENT AREA: TWO COLUMNS -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                
+                <!-- LEFT COLUMN: The Daily Content Engine (Takes 2 columns) -->
+                <div class="lg:col-span-2 space-y-6">
+                    
+                    <div class="flex justify-between items-center" data-html2canvas-ignore>
+                        <h3 class="text-xl font-bold text-white flex items-center gap-2">
+                            <i class="ph-fill ph-calendar-star text-primary"></i> 
+                            <span id="display-day-title">Day 1 Execution Plan</span>
+                        </h3>
+                        <button onclick="toggleDayCompletion()" id="btn-complete" class="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-lg text-sm font-medium transition-colors border border-gray-700 flex items-center gap-2">
+                            <i class="ph ph-check-circle text-lg"></i> Mark Complete
+                        </button>
+                    </div>
+
+                    <!-- Day Content Card -->
+                    <div class="glass-card rounded-2xl border border-gray-700 overflow-hidden fade-in" id="content-engine">
+                        <!-- Header Banner -->
+                        <div class="bg-gradient-to-r from-gray-800 to-gray-900 p-5 border-b border-gray-700 flex justify-between items-center">
+                            <div>
+                                <span id="content-type-badge" class="px-3 py-1 bg-primary/20 text-primary text-xs font-bold uppercase tracking-wide rounded-full border border-primary/30 inline-block mb-2">Educational</span>
+                                <h4 id="reel-idea" class="text-lg font-bold text-white">Loading Idea...</h4>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-xs text-gray-400 uppercase">Optimal Posting Time</p>
+                                <p id="posting-time" class="text-white font-semibold text-lg flex items-center justify-end gap-1"><i class="ph ph-clock text-primary"></i> 6:30 PM</p>
+                            </div>
+                        </div>
+
+                        <div class="p-6 space-y-6">
+                            <!-- Hook & Script Grid -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <!-- Hook -->
+                                <div class="bg-gray-800/40 rounded-xl p-4 border border-gray-700/50">
+                                    <h5 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2 flex items-center gap-1"><i class="ph ph-fishing-rod text-accent"></i> 3-Second Hook</h5>
+                                    <p id="hook-text" class="text-white text-lg font-medium leading-snug italic">"..."</p>
+                                </div>
+                                <!-- CTA -->
+                                <div class="bg-gray-800/40 rounded-xl p-4 border border-gray-700/50">
+                                    <h5 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2 flex items-center gap-1"><i class="ph ph-cursor-click text-green-400"></i> Call to Action (CTA)</h5>
+                                    <p id="cta-text" class="text-white text-md font-medium leading-snug">...</p>
+                                </div>
+                            </div>
+
+                            <!-- Script -->
+                            <div>
+                                <h5 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2 flex items-center gap-1"><i class="ph ph-video-camera text-primary"></i> 15-Sec Video Script</h5>
+                                <div class="bg-[#1e293b]/60 rounded-xl p-5 border border-gray-700 border-l-4 border-l-primary relative">
+                                    <i class="ph-fill ph-quotes text-4xl text-gray-700 absolute top-3 right-4 opacity-50"></i>
+                                    <p id="script-text" class="text-gray-200 text-sm leading-relaxed relative z-10 whitespace-pre-line">...</p>
+                                </div>
+                            </div>
+
+                            <!-- Caption & Hashtags -->
+                            <div class="bg-gray-800/30 rounded-xl p-5 border border-gray-700/50">
+                                <div class="flex justify-between items-center mb-3">
+                                    <h5 class="text-xs font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1"><i class="ph ph-text-align-left text-gray-300"></i> High-Converting Caption</h5>
+                                    <button class="text-xs text-primary hover:text-white transition-colors" onclick="copyToClipboard('caption-text')" data-html2canvas-ignore><i class="ph ph-copy"></i> Copy</button>
+                                </div>
+                                <p id="caption-text" class="text-gray-300 text-sm leading-relaxed mb-4 whitespace-pre-line">...</p>
+                                
+                                <div class="pt-4 border-t border-gray-700">
+                                    <h5 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2 flex items-center gap-1"><i class="ph ph-hash text-accent"></i> Target Hashtags</h5>
+                                    <p id="hashtags-text" class="text-primary text-sm font-medium">...</p>
+                                </div>
+                            </div>
+
+                            <!-- Story & Engagement -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="bg-gray-800/40 rounded-xl p-4 border border-gray-700/50">
+                                    <h5 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2 flex items-center gap-1"><i class="ph ph-instagram-logo text-pink-500"></i> Story Strategy</h5>
+                                    <p id="story-strategy" class="text-gray-300 text-sm">...</p>
+                                </div>
+                                <div class="bg-gray-800/40 rounded-xl p-4 border border-gray-700/50">
+                                    <h5 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2 flex items-center gap-1"><i class="ph ph-chats-circle text-blue-400"></i> Engagement Actions</h5>
+                                    <p id="engagement-actions" class="text-gray-300 text-sm">...</p>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT COLUMN: Tools & Systems -->
+                <div class="space-y-6">
+                    
+                    <!-- Lead Generation Engine -->
+                    <div class="glass-card rounded-2xl border border-gray-700 p-5">
+                        <h4 class="text-md font-bold text-white mb-4 flex items-center gap-2 border-b border-gray-700 pb-3">
+                            <i class="ph-fill ph-funnel text-accent text-xl"></i> Lead Gen Engine
+                        </h4>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <p class="text-xs text-gray-400 uppercase font-semibold mb-1">DM Automation Script</p>
+                                <div class="bg-gray-800 p-3 rounded-lg border border-gray-700 text-sm text-gray-300 relative group">
+                                    "Hi [Name]! 👋 Saw you requested info on our smile makeover. To give you exact details, could you send a quick picture of your teeth? Or we can schedule a free 10-min consultation at <span class="custom-clinic text-primary font-medium"></span>. What works for you?"
+                                    <button onclick="copyText(this)" class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity text-gray-400 hover:text-white" data-html2canvas-ignore><i class="ph ph-copy"></i></button>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <p class="text-xs text-gray-400 uppercase font-semibold mb-1">WhatsApp Redirection</p>
+                                <div class="bg-green-900/20 p-3 rounded-lg border border-green-500/20 text-sm text-gray-300 flex items-start gap-2">
+                                    <i class="ph-fill ph-whatsapp-logo text-green-500 text-lg mt-0.5"></i>
+                                    <p>Link in bio must go to WhatsApp API: <code>wa.me/91XXXXXXXXXX?text=Hi+<span class="custom-clinic-nospace"></span>+I+want+to+book+an+appointment</code></p>
+                                </div>
+                            </div>
+
+                            <div>
+                                <p class="text-xs text-gray-400 uppercase font-semibold mb-1">Current Offer Hook</p>
+                                <div class="bg-primary/10 p-3 rounded-lg border border-primary/20 text-sm text-gray-300">
+                                    <ul class="list-disc pl-4 space-y-1">
+                                        <li>Free Scan (Itero/3D)</li>
+                                        <li>₹99 First Consultation</li>
+                                        <li>Complimentary Scaling with Whitening</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Virality Booster -->
+                    <div class="glass-card rounded-2xl border border-gray-700 p-5">
+                        <h4 class="text-md font-bold text-white mb-4 flex items-center gap-2 border-b border-gray-700 pb-3">
+                            <i class="ph-fill ph-rocket-launch text-orange-400 text-xl"></i> Virality Booster
+                        </h4>
+                        <ul class="space-y-3 text-sm text-gray-300">
+                            <li class="flex items-start gap-2">
+                                <i class="ph-fill ph-music-notes text-gray-400 mt-1"></i>
+                                <div>
+                                    <strong class="text-white block">Trending Audio</strong>
+                                    Always pick audio with an "Upward Arrow" trending icon under 10k uses.
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <i class="ph-fill ph-video text-gray-400 mt-1"></i>
+                                <div>
+                                    <strong class="text-white block">Format Ideas</strong>
+                                    B-roll of clinic + Text on screen (7-sec loop). ASMR tool cleaning.
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <i class="ph-fill ph-closed-captioning text-gray-400 mt-1"></i>
+                                <div>
+                                    <strong class="text-white block">Captions</strong>
+                                    Use an auto-caption tool (Captions app/CapCut) with dynamic highlighting.
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- CEO Insights Panel -->
+                    <div class="bg-gradient-to-br from-indigo-900/50 to-purple-900/50 rounded-2xl border border-indigo-500/30 p-5 relative overflow-hidden">
+                        <i class="ph-fill ph-lightbulb text-6xl text-indigo-500/20 absolute -bottom-2 -right-2"></i>
+                        <h4 class="text-md font-bold text-white mb-3 flex items-center gap-2 relative z-10">
+                            <i class="ph-fill ph-brain text-purple-400 text-xl"></i> Why This Works (CEO Insight)
+                        </h4>
+                        <p class="text-sm text-indigo-100/80 leading-relaxed relative z-10">
+                            The algorithm favors <strong>Watch Time</strong> and <strong>Shares</strong>. By blending educational myths (saves) with local transformation proof (shares), we build an automated trust funnel. The CTA pushes them to DMs, shifting them from "audience" to "owned leads."
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 transform translate-y-20 opacity-0 transition-all duration-300 glass-card px-4 py-3 rounded-lg flex items-center gap-3 z-50 border-green-500/30">
+        <i class="ph-fill ph-check-circle text-green-400 text-xl"></i>
+        <span id="toast-msg" class="text-sm font-medium text-white">Action successful</span>
+    </div>
+
+    <!-- MAIN JAVASCRIPT -->
+    <script>
+        // --- 1. STATE & DATA GENERATION ---
+        
+        // Distribution Requirements: 10 Educational, 8 Transformation, 5 Myth-busting, 4 Authority, 3 Emotional = 30 Days
+        const contentDistribution = [
+            'Educational', 'Educational', 'Educational', 'Educational', 'Educational', 'Educational', 'Educational', 'Educational', 'Educational', 'Educational',
+            'Transformation', 'Transformation', 'Transformation', 'Transformation', 'Transformation', 'Transformation', 'Transformation', 'Transformation',
+            'Myth-busting', 'Myth-busting', 'Myth-busting', 'Myth-busting', 'Myth-busting',
+            'Authority', 'Authority', 'Authority', 'Authority',
+            'Emotional', 'Emotional', 'Emotional'
+        ];
+
+        // Shuffle array to make it feel organic, but let's keep Day 1 as an easy intro (Authority)
+        function shuffle(array) {
+            let currentIndex = array.length,  randomIndex;
+            while (currentIndex > 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+            }
+            return array;
+        }
+
+        let shuffledTypes = shuffle([...contentDistribution]);
+        // Force Day 1 to be Authority for a good intro
+        const authIndex = shuffledTypes.indexOf('Authority');
+        if(authIndex !== -1) {
+            shuffledTypes.splice(authIndex, 1);
+            shuffledTypes.unshift('Authority');
+        }
+
+        // Templates based on type
+        const templates = {
+            'Educational': [
+                {
+                    idea: "Top 3 Mistakes Indians Make While Brushing",
+                    hook: "STOP brushing your teeth like this! You're destroying your enamel.",
+                    script: "Dentist here. 90% of my patients do this.\n1. Using a hard brush (it wears away your gums).\n2. Brushing right after drinking chai or nimbu pani (acid softens enamel).\n3. Rinsing with water immediately after paste (spit, don't rinse!).\nWatch till the end to see the right brush to buy.",
+                    caption: "Are you making these common brushing mistakes? 🪥\n\nMost people think harder = cleaner. False! Using a hard bristle brush is like using sandpaper on your teeth.\n\nAt {clinic}, we teach you preventive care so you save money on treatments later.\n\n👇 Drop a 'BRUSH' in the comments and I'll DM you my top 3 recommended toothbrushes available on Amazon India.",
+                    story: "Poll: Do you wet your toothbrush before or after applying paste? Next slide: The correct answer and why.",
+                    engagement: "Reply to 20 comments from local influencers in {city}. Search #{city}Foodie and leave genuine compliments on their smiles."
+                },
+                {
+                    idea: "Why Do Your Gums Bleed While Brushing?",
+                    hook: "Spitting blood while brushing is NOT normal. It's a cry for help.",
+                    script: "If your hands bled when you washed them, you'd panic. Why ignore your gums?\nBleeding means inflammation, usually caused by plaque and tartar buildup.\nNo, switching to a softer brush won't cure it. You need a professional deep clean (scaling).\nIgnoring it leads to loose teeth.",
+                    caption: "Bleeding gums = Gingivitis. 🩸\n\nIt's the first stage of gum disease. If you catch it early, it's 100% reversible. If you wait, it turns into Periodontitis, which means bone loss and loose teeth.\n\nDon't ignore the warning signs. Getting a professional scaling is painless and takes 20 minutes.\n\n📍 Visit us at {clinic} in {city}.\n💬 DM 'CLEAN' to book a painless scaling session.",
+                    story: "Show a quick satisfying clip of tartar removal (scaling). Add a sticker: 'Satisfying or Scary?'",
+                    engagement: "Find local {city} salons/spas on Instagram. Like their recent posts. People investing in beauty also invest in smiles."
+                }
+            ],
+            'Transformation': [
+                {
+                    idea: "Before vs After: Yellow to Bright White",
+                    hook: "Watch this patient's reaction to seeing her new smile for the first time!",
+                    script: "[Show Before picture]\nShe hid her smile for 5 years because of severe yellowing from tea and coffee.\n[Show quick transition of the whitening process]\n[Show After video of her smiling in the mirror].\nIt took just 45 minutes in the chair. No pain, zero downtime.",
+                    caption: "A smile can change everything. ✨\n\nOur beautiful patient came to {clinic} feeling self-conscious about stains. In just one 45-minute laser whitening session, we brightened her teeth by 4 shades!\n\nThe best part? The confidence boost she got immediately after looking in the mirror.\n\nReady for your glow-up?\n💬 DM 'SMILE' for a free virtual shade assessment.",
+                    story: "Before/After slider sticker in stories. 'Would you want these results?' Yes / Tell me more.",
+                    engagement: "Comment on 5 local wedding photographers' posts in {city}. Brides/Grooms are high-intent leads for whitening."
+                },
+                {
+                    idea: "Fixing a Broken Front Tooth in 30 Mins",
+                    hook: "He thought his smile was ruined forever after a cricket injury. Watch this.",
+                    script: "He chipped his front tooth playing cricket and had a wedding to attend tomorrow.\nInstead of an expensive crown, we used a highly aesthetic composite build-up.\n[Show fast-forward of the filling process]\nLook at the blend! You can't even tell which tooth was broken.",
+                    caption: "Accidents happen. But living with a broken smile shouldn't be the result. 🏏🩹\n\nUsing advanced composite bonding at {clinic}, we perfectly matched the shade and anatomy of his natural tooth.\n✔️ No pain\n✔️ Done in 1 visit\n✔️ Cost-effective\n\nHave a chipped tooth that bothers you?\n🔗 Click the link in our bio to consult our experts in {city}.",
+                    story: "Q&A Box: 'What's holding you back from fixing your teeth? Cost, Fear, or Time?'",
+                    engagement: "Reply to every single DM within 15 minutes today. Speed to lead is crucial."
+                }
+            ],
+            'Myth-busting': [
+                {
+                    idea: "Does Teeth Cleaning (Scaling) Make Teeth Loose?",
+                    hook: "The biggest lie Indians believe about visiting the dentist.",
+                    script: "Myth: 'Doctor, getting my teeth cleaned will make them loose!'\nFact: Plaque and tartar act like cement holding weak teeth together, while quietly eating away your bone.\nWhen we remove that bad dirt, your teeth feel weird for a day, but the gums heal and get STRONGER.\nStop avoiding your cleaning!",
+                    caption: "Let's bust this massive myth today! 🛑\n\nScaling (cleaning) DOES NOT damage your enamel or loosen your teeth. It actually saves them! The tartar buildup is literally dissolving the bone that holds your teeth in place.\n\nAt {clinic}, we use ultrasonic scalers that only vibrate dirt away. It's totally safe.\n\nWhen was your last cleaning?\n💬 DM 'CHECKUP' to claim a ₹99 consultation this week in {city}.",
+                    story: "True or False Quiz: 'Cleaning teeth removes enamel'. (Answer: False!).",
+                    engagement: "Search for tags like #{city}Moms or #{city}Fitness. Leave 10 thoughtful comments on their health journeys."
+                }
+            ],
+            'Authority': [
+                {
+                    idea: "Behind the Scenes: Hygiene at Our Clinic",
+                    hook: "Ever wonder how clean your dentist's tools actually are?",
+                    script: "At {clinic}, your safety is our obsession.\nStep 1: Ultrasonic cleaning of all instruments.\nStep 2: Pouches and sealing.\nStep 3: Medical-grade Autoclave sterilization.\nWe open a fresh, sealed pouch in front of EVERY single patient. Never settle for less.",
+                    caption: "Transparency is our policy. 🛡️\n\nBefore you let anyone work on your mouth, you need to know their sterilization protocols. At {clinic} in {city}, we follow strict international hygiene standards.\n\nClass B Autoclaves, UV chambers, and single-use disposables wherever possible.\n\nYour health is not a compromise.\n🔗 Book a safe, sanitized consultation via the link in our bio.",
+                    story: "Video tour of the sterilization room. Point out the machines. Show the process.",
+                    engagement: "Collaborate/tag local health businesses (gyms, dieticians in {city}) to build local B2B authority."
+                }
+            ],
+            'Emotional': [
+                {
+                    idea: "Overcoming Extreme Dental Phobia",
+                    hook: "She hadn't seen a dentist in 15 years because she was terrified.",
+                    script: "Meet Priya. Her previous dentist traumatized her as a kid.\nShe came to us in tears, with severe pain.\nWe didn't touch a single tool on day one. We just talked.\nWe used numbing gel before the injection, played her favorite music, and went at her pace.\nLook at her smiling after getting a painless root canal.",
+                    caption: "Dental anxiety is real. We understand. 💙\n\nMany patients delay treatments because of bad past experiences. At {clinic}, we practice 'Empathy-First' dentistry.\n\nFrom the calming music to the pre-numbing gels, everything is designed to make you forget you're at a clinic.\n\nAfraid of the dentist?\n💬 DM us 'CHAT' and let's just talk. No pressure, no tools.",
+                    story: "Share a written testimonial screenshot from an anxious patient. Highlight the words 'painless' and 'comfortable'.",
+                    engagement: "Post a supportive comment on 5 local mental health/wellness pages in {city}."
+                }
+            ]
+        };
+
+        // Generate the full 30-day array
+        let daysData = [];
+        shuffledTypes.forEach((type, index) => {
+            // Pick a random template from the type
+            const templateList = templates[type] || templates['Educational']; // fallback
+            const tpl = templateList[Math.floor(Math.random() * templateList.length)];
+            
+            // Generate pseudo-random time
+            const times = ["9:00 AM", "12:30 PM", "5:00 PM", "6:30 PM", "8:00 PM"];
+            const time = times[Math.floor(Math.random() * times.length)];
+
+            daysData.push({
+                day: index + 1,
+                type: type,
+                idea: tpl.idea,
+                hook: tpl.hook,
+                script: tpl.script,
+                caption: tpl.caption,
+                cta: "DM 'SMILE' for consultation",
+                time: time,
+                hashtags: `#DentalCare #SmileMakeover #DentistLife #HealthySmile`,
+                story: tpl.story,
+                engagement: tpl.engagement,
+                completed: false
+            });
+        });
+
+        // App State
+        let currentDayIndex = 0;
+        let clinicName = "SmileCare Clinic";
+        let city = "Mumbai";
+
+        // --- 2. DOM ELEMENTS ---
+        const els = {
+            daysList: document.getElementById('days-list'),
+            progressBar: document.getElementById('progress-bar'),
+            progressText: document.getElementById('progress-text'),
+            
+            inputClinic: document.getElementById('input-clinic'),
+            inputCity: document.getElementById('input-city'),
+            
+            displayDayTitle: document.getElementById('display-day-title'),
+            typeBadge: document.getElementById('content-type-badge'),
+            reelIdea: document.getElementById('reel-idea'),
+            postingTime: document.getElementById('posting-time'),
+            hookText: document.getElementById('hook-text'),
+            ctaText: document.getElementById('cta-text'),
+            scriptText: document.getElementById('script-text'),
+            captionText: document.getElementById('caption-text'),
+            hashtagsText: document.getElementById('hashtags-text'),
+            storyStrategy: document.getElementById('story-strategy'),
+            engagementActions: document.getElementById('engagement-actions'),
+            
+            btnComplete: document.getElementById('btn-complete'),
+            contentEngine: document.getElementById('content-engine')
+        };
+
+        // --- 3. CORE FUNCTIONS ---
+
+        function init() {
+            renderSidebar();
+            selectDay(0);
+            updateGlobalPlaceholders();
+            
+            // Event Listeners for inputs
+            els.inputClinic.addEventListener('input', (e) => {
+                clinicName = e.target.value || "SmileCare Clinic";
+                updateUI();
+                updateGlobalPlaceholders();
+            });
+            els.inputCity.addEventListener('input', (e) => {
+                city = e.target.value || "Mumbai";
+                updateUI();
+                updateGlobalPlaceholders();
+            });
+        }
+
+        function renderSidebar() {
+            els.daysList.innerHTML = '';
+            let completedCount = 0;
+
+            daysData.forEach((data, index) => {
+                if(data.completed) completedCount++;
+
+                const btn = document.createElement('button');
+                btn.className = `w-full text-left px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200 flex items-center justify-between group border border-transparent ${index === currentDayIndex ? 'tab-active' : 'text-gray-400 hover:bg-gray-800 hover:text-gray-200'}`;
+                btn.onclick = () => selectDay(index);
+                
+                let iconClass = 'ph-circle text-gray-500';
+                if(data.completed) iconClass = 'ph-check-circle text-green-400';
+                else if (index === currentDayIndex) iconClass = 'ph-play-circle text-primary';
+
+                btn.innerHTML = `
+                    <span class="flex items-center gap-2">
+                        <i class="ph-fill ${iconClass} text-lg group-hover:scale-110 transition-transform"></i>
+                        Day ${data.day}
+                    </span>
+                    <span class="text-[10px] uppercase tracking-wider opacity-50">${data.type.substring(0,3)}</span>
+                `;
+                els.daysList.appendChild(btn);
+            });
+
+            // Update Progress
+            const progress = Math.round((completedCount / 30) * 100);
+            els.progressBar.style.width = `${progress}%`;
+            els.progressText.innerText = `${progress}%`;
+        }
+
+        function selectDay(index) {
+            currentDayIndex = index;
+            renderSidebar(); // Update active states
+            updateUI(); // Render content
+            
+            // Animation trigger
+            els.contentEngine.classList.remove('fade-in');
+            void els.contentEngine.offsetWidth; // trigger reflow
+            els.contentEngine.classList.add('fade-in');
+            
+            // Scroll to top on mobile
+            if(window.innerWidth < 1024) {
+                document.getElementById('main-scroll-area').scrollTop = 0;
+            }
+        }
+
+        // Helper to replace placeholders with AI config inputs
+        function formatText(text) {
+            if(!text) return "";
+            return text
+                .replace(/{clinic}/g, clinicName)
+                .replace(/{city}/g, city);
+        }
+
+        function updateUI() {
+            const data = daysData[currentDayIndex];
+            
+            els.displayDayTitle.innerText = `Day ${data.day} Execution Plan`;
+            
+            // Badge styling
+            els.typeBadge.innerText = data.type;
+            let badgeColors = "bg-primary/20 text-primary border-primary/30";
+            if(data.type === 'Transformation') badgeColors = "bg-green-500/20 text-green-400 border-green-500/30";
+            if(data.type === 'Myth-busting') badgeColors = "bg-red-500/20 text-red-400 border-red-500/30";
+            if(data.type === 'Authority') badgeColors = "bg-purple-500/20 text-purple-400 border-purple-500/30";
+            if(data.type === 'Emotional') badgeColors = "bg-pink-500/20 text-pink-400 border-pink-500/30";
+            els.typeBadge.className = `px-3 py-1 text-xs font-bold uppercase tracking-wide rounded-full border inline-block mb-2 ${badgeColors}`;
+
+            els.reelIdea.innerText = formatText(data.idea);
+            els.postingTime.innerHTML = `<i class="ph ph-clock text-primary"></i> ${data.time}`;
+            els.hookText.innerText = `"${formatText(data.hook)}"`;
+            els.ctaText.innerText = formatText(data.cta);
+            els.scriptText.innerText = formatText(data.script);
+            els.captionText.innerText = formatText(data.caption);
+            
+            // Enhance hashtags dynamically
+            const dynamicTags = `#${city.replace(/\s+/g, '')}Dentist #${city.replace(/\s+/g, '')}DentalClinic #${clinicName.replace(/\s+/g, '')}`;
+            els.hashtagsText.innerText = `${data.hashtags} ${dynamicTags}`;
+            
+            els.storyStrategy.innerText = formatText(data.story);
+            els.engagementActions.innerText = formatText(data.engagement);
+
+            // Update Complete Button
+            if(data.completed) {
+                els.btnComplete.innerHTML = `<i class="ph-fill ph-check-circle text-green-400 text-lg"></i> Completed`;
+                els.btnComplete.classList.replace('bg-gray-800', 'bg-green-900/30');
+                els.btnComplete.classList.replace('border-gray-700', 'border-green-500/30');
+                els.btnComplete.classList.add('text-green-400');
+            } else {
+                els.btnComplete.innerHTML = `<i class="ph ph-check-circle text-lg"></i> Mark Complete`;
+                els.btnComplete.classList.replace('bg-green-900/30', 'bg-gray-800');
+                els.btnComplete.classList.replace('border-green-500/30', 'border-gray-700');
+                els.btnComplete.classList.remove('text-green-400');
+            }
+        }
+
+        function updateGlobalPlaceholders() {
+            document.querySelectorAll('.custom-clinic').forEach(el => el.innerText = clinicName);
+            document.querySelectorAll('.custom-clinic-nospace').forEach(el => el.innerText = clinicName.replace(/\s+/g, ''));
+            document.getElementById('print-clinic').innerText = clinicName;
+            document.getElementById('print-city').innerText = city;
+        }
+
+        function toggleDayCompletion() {
+            daysData[currentDayIndex].completed = !daysData[currentDayIndex].completed;
+            renderSidebar();
+            updateUI();
+            showToast(daysData[currentDayIndex].completed ? "Day marked as complete! 🎉" : "Day marked as incomplete.");
+            
+            // Auto advance if completed
+            if(daysData[currentDayIndex].completed && currentDayIndex < 29) {
+                setTimeout(() => selectDay(currentDayIndex + 1), 600);
+            }
+        }
+
+        // --- UTILS ---
+        
+        function copyToClipboard(elementId) {
+            const text = document.getElementById(elementId).innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                showToast("Caption copied to clipboard!");
+            });
+        }
+
+        function copyText(btn) {
+            const text = btn.parentElement.innerText;
+            navigator.clipboard.writeText(text.trim()).then(() => {
+                showToast("Script copied!");
+            });
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').innerText = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // --- EXPORT PDF ---
+        function exportToPDF() {
+            showToast("Generating PDF... Please wait.");
+            const element = document.getElementById('export-content');
+            
+            // Temporarily adjust classes for better PDF rendering
+            element.classList.add('bg-white', 'text-black', 'p-8');
+            const glassCards = element.querySelectorAll('.glass-card, .glass-panel, .bg-gray-800\\/40, .bg-gray-800\\/30, .bg-\\[\\#1e293b\\]\\/60');
+            glassCards.forEach(card => card.classList.add('!bg-gray-50', '!text-black', '!border-gray-200'));
+            
+            const textElements = element.querySelectorAll('.text-white, .text-gray-300, .text-gray-400');
+            textElements.forEach(txt => txt.classList.add('!text-gray-800'));
+
+            // Show Print headers
+            document.querySelectorAll('.print-only').forEach(el => el.style.display = 'block');
+
+            const opt = {
+                margin:       10,
+                filename:     `${clinicName.replace(/\s+/g, '_')}_30_Day_Growth_Plan.pdf`,
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, useCORS: true, ignoreElements: (el) => el.hasAttribute('data-html2canvas-ignore') },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            html2pdf().set(opt).from(element).save().then(() => {
+                // Revert styling
+                element.classList.remove('bg-white', 'text-black', 'p-8');
+                glassCards.forEach(card => card.classList.remove('!bg-gray-50', '!text-black', '!border-gray-200'));
+                textElements.forEach(txt => txt.classList.remove('!text-gray-800'));
+                document.querySelectorAll('.print-only').forEach(el => el.style.display = 'none');
+                showToast("PDF Downloaded successfully!");
+            });
+        }
+
+        // Run
+        init();
+
+    </script>
+</body>
+</html>
